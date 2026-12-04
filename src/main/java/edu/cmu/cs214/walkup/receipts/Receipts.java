@@ -3,8 +3,10 @@ package edu.cmu.cs214.walkup.receipts;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.regex.Pattern;
 
 /**
  * Receipt files for the kiosk printers. After a booking the service writes a
@@ -19,6 +21,9 @@ public final class Receipts {
 
     /** Environment variable naming the receipt directory. */
     public static final String DIR_VARIABLE = "RECEIPT_DIR";
+
+    /** The only receipt names {@link #write} produces from service request ids. */
+    private static final Pattern RECEIPT_NAME = Pattern.compile("wr-[0-9a-f]{8}\\.txt");
 
     private final String dir;
 
@@ -41,8 +46,20 @@ public final class Receipts {
         return fileName;
     }
 
-    /** Reads the receipt file the printer asks for. */
+    /**
+     * Reads the receipt file the printer asks for. Only names of the form
+     * {@code wr-<8 hex>.txt} that resolve directly inside the receipt
+     * directory are served; anything else is reported as not found.
+     */
     public byte[] read(String fileName) throws IOException {
-        return Files.readAllBytes(Paths.get(dir, fileName));
+        if (fileName == null || !RECEIPT_NAME.matcher(fileName).matches()) {
+            throw new NoSuchFileException(String.valueOf(fileName));
+        }
+        Path base = Paths.get(dir).toAbsolutePath().normalize();
+        Path file = base.resolve(fileName).normalize();
+        if (!base.equals(file.getParent())) {
+            throw new NoSuchFileException(fileName);
+        }
+        return Files.readAllBytes(file);
     }
 }

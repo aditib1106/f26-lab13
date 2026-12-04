@@ -110,6 +110,11 @@ class ServiceMainTest {
     }
 
     @Test
+    void encodedTraversalCannotEscapeTheReceiptDirectory() throws Exception {
+        assertEquals(404, get("/api/receipts/..%2Fsecret.txt").statusCode());
+    }
+
+    @Test
     void walkupForAnUnknownRoomIsNotFound() throws Exception {
         assertEquals(404, walkup("WEH-9999", "Ana", 30).statusCode());
     }

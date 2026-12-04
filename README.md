@@ -82,4 +82,4 @@ creates when it starts.
 
 See the Lab 13 handout on the course page for the milestones you show a TA.
 
-Tools used: Claude Code (<your model>)
+Tools used: Claude Code (Claude Opus 4.5)
